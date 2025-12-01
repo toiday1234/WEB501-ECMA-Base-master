@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import toast from "react-hot-toast";
 
-function Add() {
-  const [formData, setFormData] = useState({
+function AddPage() {
+  const [tour, setTour] = useState({
     name: "",
     destination: "",
     duration: "",
@@ -12,146 +11,164 @@ function Add() {
     image: "",
     description: "",
     available: "",
+    category: "tour nội địa",
+    active: true,
   });
-  const [destinations, setDestinations] = useState([]);
+
   const navigate = useNavigate();
 
-  useEffect(() => {
-    fetchDestinations();
-  }, []);
-
-  const fetchDestinations = async () => {
-    try {
-      const response = await axios.get("http://localhost:3000/destinations");
-      setDestinations(response.data);
-    } catch (error) {
-      console.error("Error:", error);
-    }
-  };
-
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
+    const { name, value, type, checked } = e.target;
+    setTour((prev) => ({
       ...prev,
-      [name]: name === "price" || name === "available" ? Number(value) : value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post("http://localhost:3000/tours", formData);
-      toast.success("Thêm tour thành công");
+      
+      await axios.post("http://localhost:3000/tours", {
+        ...tour,
+        price: Number(tour.price),
+        available: Number(tour.available),
+      });
+      
+      alert("Thêm tour thành công!");
+      
+      setTour({
+        name: "",
+        destination: "",
+        duration: "",
+        price: "",
+        image: "",
+        description: "",
+        available: "",
+        category: "tour nội địa",
+        active: true,
+      });
+      
       navigate("/list");
-    } catch (error) {
-      console.error("Error:", error);
-      toast.error("Không thể thêm tour");
+    } catch (err) {
+      console.error(err);
+      alert("Có lỗi xảy ra!");
     }
   };
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-semibold mb-6">Thêm tour mới</h1>
-
-      <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
+    <div className="p-6 max-w-2xl mx-auto">
+      <h1 className="text-2xl font-semibold mb-6">Thêm Tour mới</h1>
+      <form className="space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label className="block font-medium mb-1">Tên Tour</label>
+          <label className="block mb-1">Tên tour</label>
           <input
             type="text"
             name="name"
-            value={formData.name}
+            value={tour.name}
             onChange={handleChange}
-            className="w-full border px-3 py-2"
+            className="w-full border px-3 py-2 rounded"
             required
           />
         </div>
-
         <div>
-          <label className="block font-medium mb-1">Điểm Đến</label>
-          <select
+          <label className="block mb-1">Điểm đến</label>
+          <input
+            type="text"
             name="destination"
-            value={formData.destination}
+            value={tour.destination}
             onChange={handleChange}
-            className="w-full border px-3 py-2"
+            className="w-full border px-3 py-2 rounded"
             required
-          >
-            <option value="">-- Chọn điểm đến --</option>
-            {destinations.map((dest) => (
-              <option key={dest.id} value={dest.name}>
-                {dest.name}
-              </option>
-            ))}
-          </select>
+          />
         </div>
-
         <div>
-          <label className="block font-medium mb-1">Thời Gian</label>
+          <label className="block mb-1">Thời gian</label>
           <input
             type="text"
             name="duration"
-            value={formData.duration}
+            value={tour.duration}
             onChange={handleChange}
-            className="w-full border px-3 py-2"
+            className="w-full border px-3 py-2 rounded"
+            placeholder="Ví dụ: 5 ngày 4 đêm"
             required
           />
         </div>
-
         <div>
-          <label className="block font-medium mb-1">Giá (VNĐ)</label>
+          <label className="block mb-1">Giá (VND)</label>
           <input
             type="number"
             name="price"
-            value={formData.price}
+            value={tour.price}
             onChange={handleChange}
-            className="w-full border px-3 py-2"
+            className="w-full border px-3 py-2 rounded"
             required
           />
         </div>
-
         <div>
-          <label className="block font-medium mb-1">Hình ảnh (URL)</label>
+          <label className="block mb-1">Hình ảnh (URL)</label>
           <input
             type="text"
             name="image"
-            value={formData.image}
+            value={tour.image}
             onChange={handleChange}
-            className="w-full border px-3 py-2"
+            className="w-full border px-3 py-2 rounded"
             required
           />
         </div>
-
         <div>
-          <label className="block font-medium mb-1">Mô Tả</label>
+          <label className="block mb-1">Mô tả</label>
           <textarea
             name="description"
-            value={formData.description}
+            value={tour.description}
             onChange={handleChange}
-            className="w-full border px-3 py-2"
+            className="w-full border px-3 py-2 rounded"
+            rows="4"
             required
           ></textarea>
         </div>
-
         <div>
-          <label className="block font-medium mb-1">Còn Trống</label>
+          <label className="block mb-1">Số lượng còn trống</label>
           <input
             type="number"
             name="available"
-            value={formData.available}
+            value={tour.available}
             onChange={handleChange}
-            className="w-full border px-3 py-2"
+            className="w-full border px-3 py-2 rounded"
             required
           />
         </div>
-
+        <div>
+          <label className="block mb-1">Category</label>
+          <select
+            name="category"
+            value={tour.category}
+            onChange={handleChange}
+            className="w-full border px-3 py-2 rounded"
+          >
+            <option value="tour nội địa">Tour nội địa</option>
+            <option value="tour quốc tế">Tour quốc tế</option>
+          </select>
+        </div>
+        <div className="flex items-center space-x-2">
+          <input
+            type="checkbox"
+            name="active"
+            checked={tour.active}
+            onChange={handleChange}
+            id="active"
+          />
+          <label htmlFor="active">Kích hoạt</label>
+        </div>
         <button
           type="submit"
-          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          className="bg-blue-600 text-white px-4 py-2 rounded"
         >
-          Thêm
+          Thêm Tour
         </button>
       </form>
     </div>
   );
 }
 
-export default Add;
+export default AddPage;
